@@ -75,7 +75,7 @@
             <div class="atelier-foot">
               <span class="legend-key"><i class="sw sw-empty"></i> empty</span>
               <span class="legend-key"><i class="sw sw-paint"></i> painted</span>
-              <span class="atelier-count" id="atelier-count">0 / 84 cells</span>
+              <span class="atelier-count" id="atelier-count">0 / 159 cells</span>
             </div>
           </div>
           <div class="float-chip chip-count"><span>actions in the ledger</span><b>24</b></div>
@@ -334,7 +334,7 @@
             <pre class="code-block"><code>function commitAction({ tool, color, cells }) {
   const action = { id: nextActionId(), tool, color, cells };
   state.undoStack.push(action);
-  state.redoStack = [];          // a new edit clears the redo branch
+  state.redoStack = [];      // new edit clears the redo branch
   state.replayLog.push(toReplayRecord(action));
 }</code></pre>
             <p class="example-note">Every entry on <code>redoStack</code> belongs to an abandoned branch. The moment a new stroke or fill is committed, that branch is gone for good.</p>

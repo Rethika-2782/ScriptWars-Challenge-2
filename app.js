@@ -188,10 +188,15 @@
   /* ───────────────────────── 5. Pointer pipeline ───────────────────────── */
 
   // Map a pointer event to a cell index, or -1 when it is not over a cell.
-  // The grid captures the pointer during a drag, so events outside the grid
-  // arrive with event.target === grid and resolve to -1.
+  // During a drag the grid holds the pointer capture, so the browser retargets
+  // pointermove to the grid itself. When event.target is not a cell we ask the
+  // document which cell sits under the pointer coordinates (clientX, clientY).
   function indexFromEvent(event) {
-    const target = event.target instanceof Element ? event.target.closest('.px-cell') : null;
+    let target = event.target instanceof Element ? event.target.closest('.px-cell') : null;
+    if (!target) {
+      const under = document.elementFromPoint(event.clientX, event.clientY);
+      target = under instanceof Element ? under.closest('.px-cell') : null;
+    }
     return target && els.grid.contains(target) ? Number(target.dataset.index) : -1;
   }
 
@@ -232,7 +237,7 @@
       color: activePaint(),
       cells: [],
       seen: new Set(),
-      lastIndex: index
+      lastIndex: -1                                   // no cell painted yet in this stroke
     };
     paintInStroke(index);
   }
