@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PixelReplay — a 16×16 pixel art studio with click-and-drag painting, branching Undo / Redo, flood fill, PNG export and a time-lapse replay. Built with vanilla HTML, CSS and JavaScript for Script Wars 2026, Challenge #02.">
+  <meta name="theme-color" content="#0d1712">
+  <title>PixelReplay — 16×16 Pixel Art Studio with Time-Lapse Replay</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1712'/%3E%3Crect x='6' y='6' width='8' height='8' fill='%23c9a24b'/%3E%3Crect x='18' y='6' width='8' height='8' fill='%23f0d894'/%3E%3Crect x='6' y='18' width='8' height='8' fill='%23f0d894'/%3E%3Crect x='18' y='18' width='8' height='8' fill='%23c9a24b'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#studio">Skip to the studio</a>
+
+  <!-- ───────────────────────── NAV ───────────────────────── -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="PixelReplay — back to top">
+        <svg class="brand-crest" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7" fill="rgba(201,162,75,0.1)" stroke="rgba(201,162,75,0.55)" stroke-width="1.5"/>
+          <rect x="7" y="7" width="6" height="6" fill="#c9a24b"/>
+          <rect x="19" y="7" width="6" height="6" fill="#f0d894"/>
+          <rect x="7" y="19" width="6" height="6" fill="#f0d894"/>
+          <rect x="19" y="19" width="6" height="6" fill="#c9a24b"/>
+        </svg>
+        <span class="brand-name">PixelReplay <em>Atelier</em></span>
+      </a>
+      <nav class="nav-links" aria-label="On this page">
+        <a href="#studio">Studio</a>
+        <a href="#method">Method</a>
+        <a href="#ledger">Ledger</a>
+        <a href="#etiquette">Etiquette</a>
+        <a href="#questions">Questions</a>
+      </nav>
+      <a class="nav-cta" href="#studio">Open the studio <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ───────────────────────── HERO ───────────────────────── -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            SCRIPT_WARS.OS <b>v2026</b> <i>/</i> Challenge #02 <i>/</i> 24-Hour Web Dev
+          </p>
+          <h1 id="hero-title">Every pixel is an entry. <em>Every stroke, replayed.</em></h1>
+          <p class="hero-lead">PixelReplay is a 16×16 pixel art studio with a memory. Paint with a click or a drag, step back through a clean undo stack, and watch the whole artwork draw itself again, stroke by stroke, in a time-lapse replay.</p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="#studio">Open the studio <span class="arrow" aria-hidden="true">↘</span></a>
+            <a class="btn btn-outline" href="#method">How it works</a>
+          </div>
+          <ul class="hero-meta" aria-label="Project facts">
+            <li><b>0</b> dependencies</li>
+            <li><b>256</b> cells · one listener</li>
+            <li><b>localStorage</b> only</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="atelier">
+            <div class="atelier-head">
+              <span class="atelier-dots"><i></i><i></i><i></i></span>
+              <span class="atelier-title">pixel_replay — time-lapse</span>
+              <span class="atelier-rec"><i></i> REPLAY</span>
+            </div>
+            <div class="atelier-stage">
+              <div class="atelier-grid" id="atelier-grid"></div>
+              <span class="atelier-scan"></span>
+            </div>
+            <div class="atelier-foot">
+              <span class="legend-key"><i class="sw sw-empty"></i> empty</span>
+              <span class="legend-key"><i class="sw sw-paint"></i> painted</span>
+              <span class="atelier-count" id="atelier-count">0 / 84 cells</span>
+            </div>
+          </div>
+          <div class="float-chip chip-count"><span>actions in the ledger</span><b>24</b></div>
+          <div class="float-chip chip-replay"><i></i> replaying · 2×</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── STUDIO ───────────────────────── -->
+    <section class="section workspace" id="studio" aria-labelledby="studio-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="kicker"><span class="kicker-num">01</span> Studio <span class="kicker-line" aria-hidden="true"></span></p>
+          <h2 class="section-title" id="studio-title">The studio. <em>Paint, undo, replay.</em></h2>
+          <p class="section-lead">Everything here is live and saved in this browser. Drag to paint, press Ctrl+Z to step back, then press Replay and watch your own hand draw the artwork again.</p>
+        </header>
+
+        <div class="workspace-grid">
+          <!-- ░░ MAIN COLUMN : THE STUDIO ░░ -->
+          <div class="col-main">
+            <section class="card studio" data-reveal aria-labelledby="console-title">
+              <header class="card-head">
+                <div class="card-heading">
+                  <span class="live-dot dot-gold" aria-hidden="true"></span>
+                  <h2 id="console-title" class="card-title">The studio</h2>
+                </div>
+                <span class="panel-tag">16 × 16 · 256 cells</span>
+              </header>
+
+              <div class="toolbar" role="group" aria-label="Tools and colours">
+                <div class="tool-group" role="group" aria-label="Drawing tool">
+                  <button type="button" class="tool-btn" id="tool-brush" data-tool="brush" aria-pressed="true">
+                    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 14c2.4.2 4.3-.6 4.9-2.3.4-1.3-.6-2.5-2-2.4C3.1 9.4 1.8 11.9 2 14Z" fill="currentColor"/><path d="M6.6 10.2 13 3.8c.5-.5 1.3.3.8.8l-6.4 6.4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+                    Brush
+                  </button>
+                  <button type="button" class="tool-btn" id="tool-bucket" data-tool="bucket" aria-pressed="false">
+                    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M7 2.2 2.6 6.6a1 1 0 0 0 0 1.4l4.6 4.6a1 1 0 0 0 1.4 0l4.4-4.4a1 1 0 0 0 0-1.4L8.4 2.2a1 1 0 0 0-1.4 0Z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M13.6 10.4c.7 1 1 1.6 1 2.2a1 1 0 0 1-2 0c0-.6.3-1.2 1-2.2Z" fill="currentColor"/></svg>
+                    Bucket
+                  </button>
+                  <button type="button" class="tool-btn" id="tool-eraser" data-tool="eraser" aria-pressed="false">
+                    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M9.2 2.6 2.8 9a1.4 1.4 0 0 0 0 2l2.2 2.2a1.4 1.4 0 0 0 2 0l6.4-6.4a1.4 1.4 0 0 0 0-2l-2.2-2.2a1.4 1.4 0 0 0-2 0Z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M6 6.2 10.2 10.4M2 14.6h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>
+                    Eraser
+                  </button>
+                </div>
+
+                <div class="palette-wrap">
+                  <span class="toolbar-label">Palette</span>
+                  <div class="palette" id="palette" role="group" aria-label="Colour palette"></div>
+                </div>
+
+                <div class="color-tools">
+                  <label class="color-well" for="custom-color">
+                    <span class="toolbar-label">Custom</span>
+                    <input type="color" id="custom-color" value="#c9a24b" aria-label="Custom colour">
+                  </label>
+                  <span class="active-color">
+                    <span class="active-chip" id="active-chip" aria-hidden="true"></span>
+                    <output class="active-hex" id="active-hex">#c9a24b</output>
+                  </span>
+                </div>
+              </div>
+
+              <div class="studio-stage">
+                <div class="pixel-grid" id="pixel-grid" role="grid" aria-label="16 by 16 pixel canvas" aria-describedby="studio-status" data-tool="brush"></div>
+              </div>
+
+              <div class="transport" role="group" aria-label="History and output">
+                <button type="button" class="btn btn-outline btn-tool" id="undo-btn" disabled><span class="btn-glyph" aria-hidden="true">↶</span> Undo <span class="count-badge" id="undo-count">0</span></button>
+                <button type="button" class="btn btn-outline btn-tool" id="redo-btn" disabled><span class="btn-glyph" aria-hidden="true">↷</span> Redo <span class="count-badge" id="redo-count">0</span></button>
+                <button type="button" class="btn btn-outline btn-tool" id="export-btn"><span class="btn-glyph" aria-hidden="true">⇩</span> Export PNG</button>
+                <button type="button" class="btn btn-outline btn-tool btn-danger" id="clear-btn"><span class="btn-glyph" aria-hidden="true">✕</span> Clear Board</button>
+                <button type="button" class="btn btn-gold btn-replay" id="replay-btn" disabled><span class="play-icon" aria-hidden="true">▶</span><span id="replay-label">Replay</span></button>
+              </div>
+
+              <div class="replay-desk">
+                <div class="replay-head">
+                  <div class="replay-title-wrap">
+                    <span class="replay-title">Time-lapse replay</span>
+                    <span class="replay-sub">clears the view, then redraws the ledger</span>
+                  </div>
+                  <div class="speed-switch" role="group" aria-label="Replay speed">
+                    <span class="toolbar-label">Speed</span>
+                    <button type="button" class="speed-btn" id="speed-1" aria-pressed="true">1×</button>
+                    <button type="button" class="speed-btn" id="speed-2" aria-pressed="false">2×</button>
+                    <button type="button" class="speed-btn" id="speed-4" aria-pressed="false">4×</button>
+                  </div>
+                </div>
+                <div class="replay-progress" id="replay-progress" role="progressbar" aria-label="Replay progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <span class="replay-fill" id="replay-fill"></span>
+                </div>
+                <p class="replay-meta" id="replay-steps">No actions recorded yet.</p>
+              </div>
+
+              <p class="status" id="studio-status" role="status" aria-live="polite" data-tone="info">Studio ready. Pick a colour, then click or drag across the grid to paint.</p>
+            </section>
+          </div>
+
+          <!-- ░░ SIDE COLUMN : LEDGER, VAULT, SHORTCUTS ░░ -->
+          <div class="col-side">
+            <section class="card ledger" data-reveal style="--rd: 1" aria-labelledby="ledger-card-title">
+              <header class="card-head">
+                <div class="card-heading">
+                  <span class="live-dot dot-sage" aria-hidden="true"></span>
+                  <h2 id="ledger-card-title" class="card-title">Action ledger</h2>
+                </div>
+                <span class="panel-value" id="ledger-count">0 actions</span>
+              </header>
+              <p class="card-desc">Every committed stroke and fill, oldest first. The replay reads this list from top to bottom.</p>
+              <ol class="ledger-list" id="ledger-list" aria-label="Recorded actions, oldest first" hidden></ol>
+              <p class="empty" id="ledger-empty">No actions yet. Paint a stroke and it will be entered here.</p>
+            </section>
+
+            <section class="card vault" data-reveal style="--rd: 2" aria-labelledby="vault-title">
+              <header class="card-head">
+                <div class="card-heading">
+                  <span class="live-dot dot-gold" aria-hidden="true"></span>
+                  <h2 id="vault-title" class="card-title">The vault</h2>
+                </div>
+                <span class="status-dot" id="vault-dot" data-on="false" aria-hidden="true"></span>
+              </header>
+              <p class="card-desc">Auto-saved in this browser after every change. Refresh the page and the studio comes back as you left it.</p>
+              <dl class="vault-grid">
+                <div class="vault-cell"><dt>Last saved</dt><dd id="vault-saved">Waiting</dd></div>
+                <div class="vault-cell"><dt>Painted cells</dt><dd id="vault-pixels">0 / 256</dd></div>
+                <div class="vault-cell"><dt>Undo stack</dt><dd id="vault-undo">0</dd></div>
+                <div class="vault-cell"><dt>Redo stack</dt><dd id="vault-redo">0</dd></div>
+                <div class="vault-cell vault-cell-wide"><dt>Replay ledger</dt><dd id="vault-log">0 actions</dd></div>
+              </dl>
+              <p class="vault-key"><code>localStorage</code> · pixelreplay.studio.v1</p>
+            </section>
+
+            <section class="card shortcuts" data-reveal style="--rd: 3" aria-labelledby="shortcuts-title">
+              <header class="card-head">
+                <div class="card-heading">
+                  <span class="live-dot dot-wine" aria-hidden="true"></span>
+                  <h2 id="shortcuts-title" class="card-title">Shortcuts</h2>
+                </div>
+              </header>
+              <ul class="shortcut-list">
+                <li><span class="keys"><kbd>Ctrl</kbd><kbd>Z</kbd></span><span>Undo the last action</span></li>
+                <li><span class="keys"><kbd>Ctrl</kbd><kbd>Y</kbd></span><span>Redo the undone action</span></li>
+                <li><span class="keys"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd></span><span>Redo, second way</span></li>
+                <li><span class="keys"><kbd>Esc</kbd></span><span>Stop a replay, artwork back</span></li>
+              </ul>
+              <p class="shortcut-note">On macOS, <kbd>Cmd</kbd> works in place of <kbd>Ctrl</kbd>.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ───────────────────────── METHOD ───────────────────────── -->
+    <section class="section method" id="method" aria-labelledby="method-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="kicker"><span class="kicker-num">02</span> Method <span class="kicker-line" aria-hidden="true"></span></p>
+          <h2 class="section-title" id="method-title">One canvas. <em>A short, honest pipeline.</em></h2>
+          <p class="section-lead">Three ideas carry the whole studio: one delegated listener, one action per stroke, and a replay that reads a separate log.</p>
+        </header>
+
+        <div class="steps">
+          <article class="step" data-reveal style="--rd: 0">
+            <span class="step-num">01</span>
+            <h3 class="step-title">One listener, 256 cells</h3>
+            <p>No cell gets its own listener. Single <code>pointerdown</code>, <code>pointermove</code> and <code>pointerup</code> listeners sit on the grid container and read <code>event.target.closest('[data-index]')</code>. Pointer capture keeps the drag alive when the cursor leaves the grid.</p>
+            <div class="step-visual" aria-hidden="true">
+              <span class="mini-chip mini-chip-gold">1 grid</span><span class="mini-arrow">→</span><span class="mini-key">256</span><span class="mini-gap">cells</span><span class="mini-arrow">→</span><span class="mini-chip">1 listener set</span>
+            </div>
+          </article>
+          <article class="step" data-reveal style="--rd: 1">
+            <span class="step-num">02</span>
+            <h3 class="step-title">A stroke is one action</h3>
+            <p>The first time a drag touches a cell, its old colour is written into the stroke. Touching the same cell again is ignored, so the original colour is never lost. Pointer up commits the whole drag as one undo step.</p>
+            <div class="step-visual" aria-hidden="true">
+              <span class="mini-cells"><i style="--c:#1c3a2a"></i><i style="--c:#8fae8b"></i><i style="--c:#c9a24b"></i><i style="--c:#f0d894"></i><i style="--c:#c9a24b"></i></span><span class="mini-arrow">→</span><span class="mini-chip mini-chip-gold">1 undo step</span>
+            </div>
+          </article>
+          <article class="step" data-reveal style="--rd: 2">
+            <span class="step-num">03</span>
+            <h3 class="step-title">The replay reads the ledger</h3>
+            <p>A separate log keeps only what happened, in order. Replay clears the view, then paints each recorded cell with a timer: 200 ms at 1×, 100 ms at 2×, 50 ms at 4×. Your real artwork and stacks never move.</p>
+            <div class="step-visual" aria-hidden="true">
+              <span class="mini-chip mini-chip-gold">1× · 200 ms</span><span class="mini-chip">2× · 100 ms</span><span class="mini-chip mini-chip-wine">4× · 50 ms</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="pipeline" data-reveal style="--rd: 3" aria-label="Action pipeline">
+          <span class="pipe-step"><b>pointerdown</b> one listener on the grid</span>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <span class="pipe-step"><b>paintInStroke()</b> prev + next per cell</span>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <span class="pipe-step"><b>commitAction()</b> one stroke, one entry</span>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <span class="pipe-step"><b>undoStack + replayLog</b> redo cleared</span>
+          <span class="pipe-arrow" aria-hidden="true">→</span>
+          <span class="pipe-step"><b>replayStep()</b> timer at 200 ÷ speed</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── LEDGER / HISTORY ───────────────────────── -->
+    <section class="section history" id="ledger" aria-labelledby="history-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="kicker"><span class="kicker-num">03</span> The ledger <span class="kicker-line" aria-hidden="true"></span></p>
+          <h2 class="section-title" id="history-title">A stroke is one entry. <em>A replay is the whole book.</em></h2>
+          <p class="section-lead">Here is exactly what the studio writes down when you drag, what Undo and Redo do with it, and how the replay walks through it.</p>
+        </header>
+
+        <div class="history-grid">
+          <article class="card example-card" data-reveal>
+            <header class="card-head">
+              <div class="card-heading"><span class="live-dot dot-gold" aria-hidden="true"></span><h3 class="card-title">Worked example · drag across 5 cells</h3></div>
+              <span class="panel-tag">One action</span>
+            </header>
+            <p class="card-desc">Start at <b>r3 c7</b> with Heritage gold, sweep right to <b>r3 c11</b>, then wander back over <b>r3 c9</b> and <b>r3 c8</b> before releasing. This is the single object pushed onto <code>undoStack</code> when the pointer lifts.</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <caption class="visually-hidden">The five cell records inside one brush action</caption>
+                <thead><tr><th scope="col">Cell</th><th scope="col">Index</th><th scope="col">prev (before)</th><th scope="col">next (after)</th></tr></thead>
+                <tbody>
+                  <tr><td>r3 c7</td><td>38</td><td><span class="cell-dot is-empty"></span> empty</td><td><span class="cell-dot" style="--c:#c9a24b"></span> #c9a24b</td></tr>
+                  <tr><td>r3 c8</td><td>39</td><td><span class="cell-dot is-empty"></span> empty</td><td><span class="cell-dot" style="--c:#c9a24b"></span> #c9a24b</td></tr>
+                  <tr><td>r3 c9</td><td>40</td><td><span class="cell-dot" style="--c:#f3ecdc"></span> #f3ecdc</td><td><span class="cell-dot" style="--c:#c9a24b"></span> #c9a24b</td></tr>
+                  <tr><td>r3 c10</td><td>41</td><td><span class="cell-dot is-empty"></span> empty</td><td><span class="cell-dot" style="--c:#c9a24b"></span> #c9a24b</td></tr>
+                  <tr><td>r3 c11</td><td>42</td><td><span class="cell-dot" style="--c:#1c3a2a"></span> #1c3a2a</td><td><span class="cell-dot" style="--c:#c9a24b"></span> #c9a24b</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="example-note">The pointer revisits r3 c9 and r3 c8, yet neither appears twice. <code>stroke.seen</code> rejects them, so <code>prev</code> keeps the colour the cell had before the stroke arrived, and the replay still draws the cell in its original order.</p>
+            <p class="example-note">One Undo walks the five records backwards and writes each <code>prev</code> back. One Redo writes each <code>next</code> again. A cell painted with the colour it already has is skipped, so it never wastes an entry.</p>
+          </article>
+
+          <article class="card stack-card" data-reveal style="--rd: 1">
+            <header class="card-head">
+              <div class="card-heading"><span class="live-dot dot-sage" aria-hidden="true"></span><h3 class="card-title">Two stacks, one rule</h3></div>
+              <span class="panel-tag">Undo / Redo</span>
+            </header>
+            <div class="stack-flow" aria-hidden="true">
+              <div class="stack-stage">
+                <span class="stack-stage-title">1 · After one stroke</span>
+                <div class="stack-row"><span class="stack-label">Undo</span><span class="stack-chips"><span class="stack-chip">Stroke A</span></span></div>
+                <div class="stack-row"><span class="stack-label">Redo</span><span class="stack-chips"><span class="stack-empty">empty</span></span></div>
+              </div>
+              <div class="stack-stage">
+                <span class="stack-stage-title">2 · After Undo</span>
+                <div class="stack-row"><span class="stack-label">Undo</span><span class="stack-chips"><span class="stack-empty">empty</span></span></div>
+                <div class="stack-row"><span class="stack-label">Redo</span><span class="stack-chips"><span class="stack-chip is-redo">Stroke A</span></span></div>
+              </div>
+              <div class="stack-stage is-last">
+                <span class="stack-stage-title">3 · New stroke after undo</span>
+                <div class="stack-row"><span class="stack-label">Undo</span><span class="stack-chips"><span class="stack-chip">Stroke B</span></span></div>
+                <div class="stack-row"><span class="stack-label">Redo</span><span class="stack-chips"><span class="stack-chip is-gone">Stroke A</span><span class="stack-note">cleared</span></span></div>
+              </div>
+            </div>
+            <pre class="code-block"><code>function commitAction({ tool, color, cells }) {
+  const action = { id: nextActionId(), tool, color, cells };
+  state.undoStack.push(action);
+  state.redoStack = [];          // a new edit clears the redo branch
+  state.replayLog.push(toReplayRecord(action));
+}</code></pre>
+            <p class="example-note">Every entry on <code>redoStack</code> belongs to an abandoned branch. The moment a new stroke or fill is committed, that branch is gone for good.</p>
+          </article>
+        </div>
+
+        <article class="card replay-card" data-reveal>
+          <header class="card-head">
+            <div class="card-heading"><span class="live-dot dot-ice" aria-hidden="true"></span><h3 class="card-title">The replay desk</h3></div>
+            <span class="panel-tag">Timers · speeds</span>
+          </header>
+          <div class="replay-grid">
+            <div>
+              <h4 class="mini-heading">Speed table</h4>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <caption class="visually-hidden">Replay speed, interval per cell and total time for 40 cells</caption>
+                  <thead><tr><th scope="col">Speed</th><th scope="col">Interval per cell</th><th scope="col">40 cells take</th><th scope="col">Feel</th></tr></thead>
+                  <tbody>
+                    <tr><td class="is-default">1×</td><td class="is-default">200 ms</td><td>8.0 s</td><td>Studio pace</td></tr>
+                    <tr><td>2×</td><td>100 ms</td><td>4.0 s</td><td>Brisk</td></tr>
+                    <tr><td>4×</td><td>50 ms</td><td>2.0 s</td><td>Lightning</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="example-note">The interval is simply <code>BASE_STEP_MS ÷ state.speed</code> with <code>BASE_STEP_MS = 200</code>. Each cell in the ledger is one step, so a filled region unfolds cell by cell.</p>
+            </div>
+            <div>
+              <h4 class="mini-heading">While a replay is running</h4>
+              <ul class="rule-list">
+                <li><b>Change speed</b><span><code>setSpeed()</code> calls <code>rescheduleReplay()</code>: the pending timeout is cleared and the next cell is queued with the new interval. The index and the progress bar keep their place; nothing restarts.</span></li>
+                <li><b>Hit Clear Board</b><span><code>clearBoard()</code> calls <code>cancelReplay(false)</code> first: the timer is cleared and replay mode ends. Then the canvas, both stacks and the ledger are wiped and the blank board is saved.</span></li>
+                <li><b>Press Esc</b><span><code>stopReplay()</code> cancels the timer, leaves replay mode and repaints the grid from <code>state.cells</code>, which never changed during playback.</span></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── ETIQUETTE ───────────────────────── -->
+    <section class="section etiquette" id="etiquette" aria-labelledby="etiquette-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="kicker"><span class="kicker-num">04</span> Studio etiquette <span class="kicker-line" aria-hidden="true"></span></p>
+          <h2 class="section-title" id="etiquette-title">Good habits, <em>framed in gold.</em></h2>
+          <p class="section-lead">Small rules that keep the studio honest. Each one is enforced in code, not just promised.</p>
+        </header>
+        <ul class="hygiene-grid">
+          <li class="hygiene-card" data-reveal style="--rd: 0">
+            <span class="hygiene-icon" aria-hidden="true">↗</span>
+            <h3>Pointer released outside?</h3>
+            <p>The grid captures the pointer on <code>pointerdown</code>, and window-level <code>pointerup</code> / <code>pointercancel</code> end the stroke as a fallback. Let go outside the 16×16 frame and the stroke closes cleanly with every cell it touched.</p>
+          </li>
+          <li class="hygiene-card" data-reveal style="--rd: 1">
+            <span class="hygiene-icon" aria-hidden="true">#</span>
+            <h3>Never paint a cell twice</h3>
+            <p>A <code>lastIndex</code> guard skips repeated <code>pointermove</code> events on the same cell. A <code>seen</code> set skips cells already touched in this drag, so the first <code>prev</code> value is kept and counted once.</p>
+          </li>
+          <li class="hygiene-card" data-reveal style="--rd: 2">
+            <span class="hygiene-icon" aria-hidden="true">↺</span>
+            <h3>Redo is a promise</h3>
+            <p>Any new stroke or fill sets <code>redoStack = []</code>. A new branch never mixes with an abandoned one, and the ledger drops the undone record so replay always matches the canvas.</p>
+          </li>
+          <li class="hygiene-card" data-reveal style="--rd: 3">
+            <span class="hygiene-icon" aria-hidden="true">▣</span>
+            <h3>Locked while replaying</h3>
+            <p>During playback the grid ignores pointers, and tools, palette, undo, redo and export are disabled. Only speed and Clear Board stay live, because both are part of the replay rules.</p>
+          </li>
+          <li class="hygiene-card" data-reveal style="--rd: 4">
+            <span class="hygiene-icon" aria-hidden="true">⌘</span>
+            <h3>Autosave, every change</h3>
+            <p>Canvas, both stacks and the ledger are written to <code>localStorage</code> under <code>pixelreplay.studio.v1</code> after each commit, undo, redo or clear. Refresh and carry on exactly where you stopped.</p>
+          </li>
+          <li class="hygiene-card" data-reveal style="--rd: 5">
+            <span class="hygiene-icon" aria-hidden="true">✦</span>
+            <h3>Two optional extras</h3>
+            <p>A Paint Bucket flood fill (4-neighbour, one undo step) and Export to PNG (a 16×16 offscreen canvas scaled ×20 to 320×320, transparent background) are both included.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── QUESTIONS ───────────────────────── -->
+    <section class="section questions" id="questions" aria-labelledby="questions-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="kicker"><span class="kicker-num">05</span> Brief questions <span class="kicker-line" aria-hidden="true"></span></p>
+          <h2 class="section-title" id="questions-title">The two questions, <em>answered in code.</em></h2>
+          <p class="section-lead">From 05_README_QUESTIONS.md. The long form, with line numbers, lives in the project README.</p>
+        </header>
+
+        <div class="qa-list">
+          <details class="qa" data-reveal style="--rd: 0" open>
+            <summary>
+              <span class="qa-index">Q1</span>
+              <span class="qa-q">When I drag across 5 cells in one go, what exact data are you pushing to undoStack? And if my mouse moves over the same cell twice during that drag, how do you make sure you don&#39;t overwrite its original color?</span>
+              <span class="qa-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="qa-body">
+              <p>One drag becomes <b>one action object</b> on <code>undoStack</code>, pushed once when the pointer lifts. The object carries a <code>cells</code> array with one record per cell touched: <code>{ index, prev, next }</code>. Here is the entry for the five-cell drag shown above:</p>
+              <pre class="code-block"><code>state.undoStack[state.undoStack.length - 1] = {
+  id: 7,
+  tool: 'brush',
+  color: '#c9a24b',
+  cells: [
+    { index: 38, prev: null,      next: '#c9a24b' },   // r3 c7
+    { index: 39, prev: null,      next: '#c9a24b' },   // r3 c8
+    { index: 40, prev: '#f3ecdc', next: '#c9a24b' },   // r3 c9
+    { index: 41, prev: null,      next: '#c9a24b' },   // r3 c10
+    { index: 42, prev: '#1c3a2a', next: '#c9a24b' }    // r3 c11
+  ]
+}</code></pre>
+              <pre class="code-block"><code>// paintInStroke() — runs for every pointermove that lands on a new cell
+const prev = state.cells[index];
+const next = stroke.color;
+if (prev === next) return false;               // no visible change, no record
+stroke.seen.add(index);
+stroke.cells.push({ index, prev, next });      // one record per cell
+state.cells[index] = next;
+
+// endStroke() — pointerup, pointercancel or lostpointercapture
+if (stroke.cells.length &gt; 0) {
+  commitAction({ tool: stroke.tool, color: stroke.color, cells: stroke.cells });
+}</code></pre>
+              <p><b>Moving over the same cell twice.</b> <code>paintInStroke()</code> checks <code>stroke.seen</code> (a <code>Set</code> of cell indexes touched during this drag) before it reads the old colour. On a second visit it returns early: no record is added, <code>prev</code> keeps the colour the cell had before the stroke started, and the DOM is not touched again. The <code>lastIndex</code> guard skips pointer events that stay on the same cell, and <code>prev === next</code> skips cells that already have the chosen colour.</p>
+              <p><b>Undo and Redo.</b> <code>undo()</code> pops the action and writes every <code>prev</code> back from last cell to first; <code>redo()</code> writes every <code>next</code>. The action itself is never split, so one stroke is always one undo step.</p>
+            </div>
+          </details>
+
+          <details class="qa" data-reveal style="--rd: 1">
+            <summary>
+              <span class="qa-index">Q2</span>
+              <span class="qa-q">For the replay feature, are you reading from undoStack or a separate log? Show me what happens in your code if I change the speed or hit Clear Board while a replay is running.</span>
+              <span class="qa-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="qa-body">
+              <p><b>A separate log.</b> Replay reads <code>state.replayLog</code>, never <code>undoStack</code>. Each committed action appends a lean record <code>{ id, tool, color, steps: [{ index, next }] }</code> to the log. <code>undo()</code> pops that record, <code>redo()</code> appends it again, and a new edit after an undo simply continues the log on the new branch. <code>undoStack</code> stays a control structure with full <code>prev</code> + <code>next</code> data; the log only remembers what to draw.</p>
+              <pre class="code-block"><code>// startReplay() — flatten the ledger into one ordered list of cell steps
+const steps = [];
+for (const record of state.replayLog) {
+  for (const step of record.steps) steps.push(step);
+}
+state.replay = { steps, index: 0, timer: null, startedAt: performance.now() };
+// the view is cleared; state.cells keeps the real artwork untouched
+
+// replayStep() — one cell per timer tick
+const step = replay.steps[replay.index];
+replay.index += 1;
+setCellDom(step.index, step.next, true);        // DOM only
+replay.timer = setTimeout(replayStep, BASE_STEP_MS / state.speed);</code></pre>
+              <pre class="code-block"><code>// Change speed mid-replay: setSpeed() → rescheduleReplay()
+if (replay.timer !== null) {
+  clearTimeout(replay.timer);
+  replay.timer = null;
+}
+scheduleReplayStep();     // same index, new interval = 200 / state.speed
+
+// Hit Clear Board mid-replay: clearBoard()
+const wasReplaying = cancelReplay(false);   // clearTimeout first, no repaint
+state.cells.fill(null);
+state.undoStack = [];
+state.redoStack = [];
+state.replayLog = [];</code></pre>
+              <div class="table-wrap">
+                <table class="data-table data-table-wide">
+                  <caption class="visually-hidden">What happens on speed change, Clear Board and Esc during a replay</caption>
+                  <thead><tr><th scope="col">Event</th><th scope="col">Pending timer</th><th scope="col">Progress index</th><th scope="col">state.cells</th><th scope="col">Result</th></tr></thead>
+                  <tbody>
+                    <tr><td>Speed 1× → 4×</td><td>cleared, re-armed at 50 ms</td><td>kept</td><td>untouched</td><td>replay continues faster</td></tr>
+                    <tr><td>Clear Board</td><td>cleared, replay cancelled</td><td>discarded</td><td>all 256 set to null</td><td>blank board, empty stacks and ledger</td></tr>
+                    <tr><td>Esc</td><td>cleared, replay cancelled</td><td>discarded</td><td>untouched</td><td>grid repainted from state.cells</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Because every cell step is scheduled one at a time and the timer is stored on <code>state.replay.timer</code>, there is never more than one pending timeout. Clearing it is enough to stop, slow down or speed up the replay at any moment, and the artwork itself is never edited by a replay.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ───────────────────────── FOOTER ───────────────────────── -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-cta" data-reveal>
+        <h2>Paint like a collector. <em>Replay like a curator.</em></h2>
+        <a class="btn btn-gold" href="#studio">Back to the studio <span class="arrow" aria-hidden="true">↖</span></a>
+      </div>
+      <div class="footer-grid" data-reveal style="--rd: 1">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="PixelReplay — back to top">
+            <svg class="brand-crest" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+              <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7" fill="rgba(201,162,75,0.1)" stroke="rgba(201,162,75,0.55)" stroke-width="1.5"/>
+              <rect x="7" y="7" width="6" height="6" fill="#c9a24b"/>
+              <rect x="19" y="7" width="6" height="6" fill="#f0d894"/>
+              <rect x="7" y="19" width="6" height="6" fill="#f0d894"/>
+              <rect x="19" y="19" width="6" height="6" fill="#c9a24b"/>
+            </svg>
+            <span class="brand-name">PixelReplay <em>Atelier</em></span>
+          </a>
+          <p>A 16×16 pixel art studio with a branching undo history and a time-lapse replay, built for SCRIPT_WARS.OS v2026, Challenge #02. Pure HTML, CSS and JavaScript &mdash; no frameworks, no libraries, no build step.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Challenge</h3>
+          <p>SCRIPT_WARS.OS v2026<br>Challenge #02 &mdash; PixelReplay<br>24-Hour Web Dev · 20 Dec 2026</p>
+        </div>
+        <div class="footer-col">
+          <h3>Under the hood</h3>
+          <p>1 delegated pointer listener<br>undoStack · redoStack · replayLog<br>setTimeout · localStorage · 2D canvas export</p>
+        </div>
+        <div class="footer-col">
+          <h3>On this page</h3>
+          <p><a href="#studio">Studio</a><br><a href="#method">Method</a><br><a href="#ledger">Ledger</a><br><a href="#etiquette">Etiquette</a><br><a href="#questions">Questions</a></p>
+        </div>
+      </div>
+      <div class="footer-base">
+        <span>© 2026 PixelReplay &mdash; Script Wars</span>
+        <span>Everything stays in this browser</span>
+      </div>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
